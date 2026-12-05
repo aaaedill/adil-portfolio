@@ -51,19 +51,23 @@ const projects = [
   },
   {
     number: "03",
-    category: "FRONTEND DEVELOPMENT",
+    category: "FULL-STACK DEVELOPER PORTFOLIO",
     title: "Personal Developer Portfolio",
     description:
-      "A personal developer portfolio designed to showcase my technical skills, featured projects, education, and development journey through a premium, futuristic interface.",
+      "A premium, responsive developer portfolio built to showcase my skills, featured projects, education, and development journey. Includes an Express.js backend with MongoDB integration and Nodemailer contact notifications, alongside a dedicated EmailJS-powered contact form.",
     technologies: [
       "React",
       "JavaScript",
       "Tailwind CSS",
       "Motion",
-      "Lucide React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Nodemailer",
+      "EmailJS",
     ],
-    code: "",
-    live: "",
+    code: "https://github.com/aaaedill/adil-portfolio",
+    live: "https://adil-portfolio-topaz.vercel.app/",
     image: "/projects/portfolio.png",
   },
 ];
