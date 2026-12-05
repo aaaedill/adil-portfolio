@@ -27,6 +27,10 @@ export function ScrollProgress() {
    GLOBAL BACKGROUND
    Fixed aurora + fading grid + vignette that
    sits behind every section.
+
+   Blob sizes: min(rem, vw) means
+   - laptop: exactly the same size as before
+   - phones: never wider than 90% of the screen
 ========================================= */
 
 export function Background() {
@@ -40,15 +44,30 @@ export function Background() {
       <div className="aurora">
         <div
           className="aurora-blob lime"
-          style={{ width: 620, height: 620, top: "-12%", left: "-8%" }}
+          style={{
+            width: "min(38.75rem, 90vw)",
+            height: "min(38.75rem, 90vw)",
+            top: "-12%",
+            left: "-8%",
+          }}
         />
         <div
           className="aurora-blob deep"
-          style={{ width: 560, height: 560, top: "35%", right: "-12%" }}
+          style={{
+            width: "min(35rem, 90vw)",
+            height: "min(35rem, 90vw)",
+            top: "35%",
+            right: "-12%",
+          }}
         />
         <div
           className="aurora-blob cool"
-          style={{ width: 520, height: 520, bottom: "-15%", left: "25%" }}
+          style={{
+            width: "min(32.5rem, 90vw)",
+            height: "min(32.5rem, 90vw)",
+            bottom: "-15%",
+            left: "25%",
+          }}
         />
       </div>
 
@@ -60,6 +79,7 @@ export function Background() {
 
 /* =========================================
    CUSTOM CURSOR (desktop / mouse only)
+   Already skipped on touch devices, no change needed.
 ========================================= */
 
 export function Cursor() {
@@ -122,9 +142,23 @@ export function Preloader({ onDone }) {
   const [count, setCount] = useState(0);
   const [visible, setVisible] = useState(true);
 
+  // Lock scroll while the loader is on screen, unlock the moment it leaves.
+  // <html> is locked as well as <body> because iOS Safari ignores
+  // overflow:hidden on body alone and lets the page scroll behind the loader.
   useEffect(() => {
+    if (!visible) return;
+
+    document.documentElement.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
 
+    return () => {
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+    };
+  }, [visible]);
+
+  // Counter
+  useEffect(() => {
     const timer = setInterval(() => {
       setCount((c) => {
         if (c >= 100) {
@@ -135,10 +169,7 @@ export function Preloader({ onDone }) {
       });
     }, 16);
 
-    return () => {
-      clearInterval(timer);
-      document.body.style.overflow = "";
-    };
+    return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
@@ -158,9 +189,16 @@ export function Preloader({ onDone }) {
           transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
         >
           <div className="aurora">
+            {/* inset-0 + margin:auto centres the blob on every screen size
+                (on a laptop it lands almost exactly where it was before) */}
             <div
               className="aurora-blob lime"
-              style={{ width: 480, height: 480, top: "20%", left: "30%" }}
+              style={{
+                width: "min(30rem, 80vw)",
+                height: "min(30rem, 80vw)",
+                inset: 0,
+                margin: "auto",
+              }}
             />
           </div>
 

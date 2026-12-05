@@ -1,7 +1,9 @@
+
 /* =========================================
    ADIL ABDULLAH - DEVELOPER PORTFOLIO
-   Premium Design System v2  (Tailwind v4)
+   Premium Design System v4 (Tailwind v4)
    Permanent Dark Theme / Lime Accent
+   Precision Responsive Design
 ========================================= */
 
 /* Google Fonts (must stay above other rules) */
@@ -12,9 +14,29 @@
 
 
 /* =========================================
+   0. RESPONSIVE DESIGN FOUNDATION
+
+   Desktop:
+   - Existing desktop dimensions preserved.
+   - Root font size remains 16px by default.
+
+   Tablet:
+   - Controlled container widths and spacing.
+   - Layouts can adapt without shrinking all text.
+
+   Mobile:
+   - Individual sections control their own sizing.
+   - Typography remains readable.
+   - No blanket root scaling.
+
+   RULE:
+   Use rem, %, vw, and clamp() for responsive sizing.
+   Avoid fixed-width layouts that cause overflow.
+========================================= */
+
+
+/* =========================================
    1. TAILWIND THEME TOKENS
-   Gives you classes like bg-accent, text-accent,
-   font-heading, animate-float, etc.
 ========================================= */
 
 @theme {
@@ -47,43 +69,49 @@
   --animate-fade-up: fade-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 
   @keyframes float {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-18px); }
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-1.125rem); }
   }
+
   @keyframes aurora {
     0%   { transform: translate3d(0, 0, 0) scale(1); }
     50%  { transform: translate3d(6%, -8%, 0) scale(1.15); }
     100% { transform: translate3d(-6%, 6%, 0) scale(1.05); }
   }
+
   @keyframes marquee {
     from { transform: translateX(0); }
     to   { transform: translateX(-50%); }
   }
+
   @keyframes marquee-reverse {
     from { transform: translateX(-50%); }
     to   { transform: translateX(0); }
   }
+
   @keyframes pulse-glow {
     0%, 100% { opacity: 0.5; transform: scale(1); }
-    50%      { opacity: 1;   transform: scale(1.15); }
+    50%      { opacity: 1; transform: scale(1.15); }
   }
+
   @keyframes shimmer {
     from { background-position: 200% 0; }
     to   { background-position: -200% 0; }
   }
+
   @keyframes blink {
     to { visibility: hidden; }
   }
+
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(28px); }
+    from { opacity: 0; transform: translateY(1.75rem); }
     to   { opacity: 1; transform: translateY(0); }
   }
 }
 
 
 /* =========================================
-   2. CSS VARIABLES (kept from v1 so existing
-      components keep working)
+   2. CSS VARIABLES
 ========================================= */
 
 :root {
@@ -129,9 +157,20 @@
   --font-mono: 'JetBrains Mono', monospace;
 
   /* Layout */
-  --container-width: 1240px;
-  --nav-height: 80px;
+  --container-width: 77.5rem;
+  --nav-height: 5rem;
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Responsive layout variables */
+  --page-gutter: 2rem;
+  --section-space: 8.75rem;
+  --content-width: 77.5rem;
+
+  /* iPhone notch / home-bar safe areas */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
 
   /* Global */
   font-family: var(--font-primary);
@@ -147,8 +186,7 @@
 
 
 /* =========================================
-   3. BASE (inside @layer base so Tailwind
-      utilities like p-4 / m-2 can override it)
+   3. BASE
 ========================================= */
 
 @layer base {
@@ -162,23 +200,35 @@
   }
 
   html {
+    /* Keep the browser's normal root sizing.
+       Responsive sizing is handled per component. */
+    font-size: 100%;
+
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
     scroll-padding-top: 0;
     scroll-behavior: smooth;
     background: var(--bg-primary);
+    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
     min-width: 320px;
     min-height: 100vh;
+    min-height: 100dvh;
     font-family: var(--font-primary);
     background: var(--bg-primary);
     color: var(--text-primary);
     overflow-x: hidden;
+    overflow-x: clip;
   }
 
   #root {
     width: 100%;
     min-height: 100vh;
+    min-height: 100dvh;
     text-align: left;
     position: relative;
   }
@@ -188,15 +238,16 @@
     color: var(--text-primary);
     font-weight: 600;
     line-height: 1.1;
+    overflow-wrap: break-word;
   }
 
   h1 {
-    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-size: clamp(2.25rem, 7vw, 6rem);
     letter-spacing: -0.05em;
   }
 
   h2 {
-    font-size: clamp(2rem, 4.5vw, 3.75rem);
+    font-size: clamp(1.75rem, 4.5vw, 3.75rem);
     letter-spacing: -0.04em;
   }
 
@@ -226,6 +277,10 @@
 
   img, svg, video {
     max-width: 100%;
+  }
+
+  img {
+    height: auto;
   }
 
   ::selection {
@@ -271,13 +326,24 @@
   width: 100%;
   max-width: var(--container-width);
   margin-inline: auto;
-  padding-inline: 32px;
+  padding-inline:
+    max(var(--page-gutter), var(--safe-left))
+    max(var(--page-gutter), var(--safe-right));
 }
 
 .section {
   position: relative;
-  padding-top: 140px;
-  padding-bottom: 140px;
+  padding-top: var(--section-space);
+  padding-bottom: var(--section-space);
+}
+
+/* Handy helpers for fixed navbars / bottom bars on iPhones */
+.pt-safe {
+  padding-top: var(--safe-top);
+}
+
+.pb-safe {
+  padding-bottom: var(--safe-bottom);
 }
 
 .accent-text {
@@ -291,10 +357,10 @@
 .section-label {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.75rem;
   color: var(--accent);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: max(0.78rem, 10.5px);
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -302,7 +368,8 @@
 
 .section-label::before {
   content: "";
-  width: 36px;
+  flex: 0 0 auto;
+  width: 2.25rem;
   height: 1px;
   background: linear-gradient(90deg, transparent, var(--accent));
 }
@@ -312,7 +379,6 @@
    6. PREMIUM TEXT EFFECTS
 ========================================= */
 
-/* Lime gradient text */
 .gradient-text {
   background: var(--accent-gradient);
   -webkit-background-clip: text;
@@ -321,7 +387,6 @@
   color: transparent;
 }
 
-/* White to grey fade heading */
 .gradient-text-soft {
   background: linear-gradient(180deg, #FFFFFF 0%, #A1A1AA 100%);
   -webkit-background-clip: text;
@@ -330,7 +395,6 @@
   color: transparent;
 }
 
-/* Animated shimmer sweep across text */
 .shimmer-text {
   background: linear-gradient(
     110deg,
@@ -347,7 +411,6 @@
   animation: shimmer 4s linear infinite;
 }
 
-/* Outlined big text */
 .text-outline {
   -webkit-text-stroke: 1px rgba(255, 255, 255, 0.25);
   -webkit-text-fill-color: transparent;
@@ -357,13 +420,12 @@
   text-shadow: 0 0 25px var(--accent-glow);
 }
 
-/* Typing caret */
 .caret::after {
   content: "";
   display: inline-block;
-  width: 3px;
+  width: 0.1875rem;
   height: 1em;
-  margin-left: 4px;
+  margin-left: 0.25rem;
   vertical-align: -0.12em;
   background: var(--accent);
   animation: blink 1s steps(2, start) infinite;
@@ -374,31 +436,27 @@
    7. PREMIUM BACKGROUNDS
 ========================================= */
 
-/* Classic grid */
 .grid-background {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 56px 56px;
+  background-size: 3.5rem 3.5rem;
 }
 
-/* Grid that fades out at the edges */
 .grid-fade {
   background-image:
     linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 64px 64px;
+  background-size: 4rem 4rem;
   -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
   mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 100%);
 }
 
-/* Dot pattern */
 .dot-background {
   background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background-size: 1.75rem 1.75rem;
 }
 
-/* Aurora container: place blobs inside */
 .aurora {
   position: absolute;
   inset: 0;
@@ -410,7 +468,7 @@
 .aurora-blob {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(110px);
+  filter: blur(6.875rem);
   opacity: 0.55;
   will-change: transform;
   animation: aurora 18s ease-in-out infinite alternate;
@@ -431,7 +489,6 @@
   animation-duration: 30s;
 }
 
-/* Film grain overlay (add <div className="noise" /> once in App) */
 .noise {
   position: fixed;
   inset: 0;
@@ -442,7 +499,6 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
-/* Radial spotlight at top of a section */
 .spotlight {
   background: radial-gradient(
     ellipse 60% 50% at 50% 0%,
@@ -451,12 +507,10 @@
   );
 }
 
-/* Page vignette */
 .vignette {
   background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.55) 100%);
 }
 
-/* Fading section divider */
 .divider {
   height: 1px;
   width: 100%;
@@ -483,15 +537,10 @@
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
 }
 
-/*
-  Premium card with a cursor-following spotlight.
-  Set --mx / --my from onMouseMove (see Card component later),
-  or it simply stays hidden.
-*/
 .card-premium {
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 1.5rem;
   background: linear-gradient(180deg, rgba(24, 27, 33, 0.7), rgba(17, 19, 24, 0.7));
   border: 1px solid var(--border);
   transition:
@@ -508,24 +557,30 @@
   opacity: 0;
   pointer-events: none;
   background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
+    26rem circle at var(--mx, 50%) var(--my, 50%),
     rgba(163, 230, 53, 0.14),
     transparent 60%
   );
   transition: opacity 0.4s ease;
 }
 
-.card-premium:hover {
+/* Hover effects only on devices that really hover */
+@media (hover: hover) and (pointer: fine) {
+  .card-premium:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-0.375rem);
+    box-shadow: var(--shadow-lg), var(--glow);
+  }
+
+  .card-premium:hover::before {
+    opacity: 1;
+  }
+}
+
+.card-premium:active {
   border-color: var(--border-hover);
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lg), var(--glow);
 }
 
-.card-premium:hover::before {
-  opacity: 1;
-}
-
-/* Animated gradient border (wrap content, set rounded) */
 .border-gradient {
   position: relative;
 }
@@ -564,8 +619,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 14px 28px;
+  gap: 0.625rem;
+  padding: 0.875rem 1.75rem;
   border-radius: 9999px;
   font-family: var(--font-heading);
   font-weight: 600;
@@ -573,6 +628,7 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
   overflow: hidden;
+  touch-action: manipulation;
   transition:
     transform 0.35s var(--ease-out-expo),
     box-shadow 0.35s var(--ease-out-expo),
@@ -601,16 +657,6 @@
   transition: transform 0.7s var(--ease-out-expo);
 }
 
-.btn-primary:hover {
-  background: var(--accent-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 0 0 6px rgba(163, 230, 53, 0.12), 0 18px 40px -8px rgba(163, 230, 53, 0.6);
-}
-
-.btn-primary:hover::before {
-  transform: translateX(120%);
-}
-
 .btn-ghost {
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.03);
@@ -619,11 +665,23 @@
   backdrop-filter: blur(10px);
 }
 
-.btn-ghost:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-muted);
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background: var(--accent-hover);
+    transform: translateY(-0.125rem);
+    box-shadow: 0 0 0 6px rgba(163, 230, 53, 0.12), 0 18px 40px -8px rgba(163, 230, 53, 0.6);
+  }
+
+  .btn-primary:hover::before {
+    transform: translateX(120%);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-muted);
+    transform: translateY(-0.125rem);
+  }
 }
 
 .btn:active {
@@ -644,11 +702,11 @@
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
+  gap: 0.375rem;
+  padding: 0.375rem 0.875rem;
   border-radius: 9999px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: max(0.72rem, 10.5px);
   font-weight: 500;
   letter-spacing: 0.04em;
   color: var(--accent);
@@ -656,11 +714,10 @@
   border: 1px solid rgba(163, 230, 53, 0.2);
 }
 
-/* Pulsing "available for work" dot */
 .status-dot {
   position: relative;
-  width: 8px;
-  height: 8px;
+  width: 0.5rem;
+  height: 0.5rem;
   border-radius: 9999px;
   background: var(--accent);
 }
@@ -683,11 +740,11 @@
 
 .input-premium {
   width: 100%;
-  padding: 16px 20px;
+  padding: 1rem 1.25rem;
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 1rem;
   outline: none;
   transition:
     border-color 0.3s ease,
@@ -707,11 +764,7 @@
 
 
 /* =========================================
-   11. MARQUEE (infinite skills / tech strip)
-   Usage:
-   <div class="marquee">
-     <div class="marquee-track"> ...items x2... </div>
-   </div>
+   11. MARQUEE
 ========================================= */
 
 .marquee {
@@ -724,14 +777,16 @@
 .marquee-track {
   display: flex;
   flex-shrink: 0;
-  gap: 24px;
-  padding-right: 24px;
+  gap: 1.5rem;
+  padding-right: 1.5rem;
   min-width: 200%;
   animation: marquee 35s linear infinite;
 }
 
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
 }
 
 .marquee-reverse .marquee-track {
@@ -755,7 +810,6 @@
   box-shadow: 0 0 12px var(--accent);
 }
 
-/* Enabled only when the Cursor component adds body.custom-cursor */
 body.custom-cursor,
 body.custom-cursor a,
 body.custom-cursor button {
@@ -822,54 +876,209 @@ body.custom-cursor button {
 
 
 /* =========================================
-   14. RESPONSIVE
+   14. RESPONSIVE FINE-TUNING
+
+   Desktop remains unchanged.
+   Tablet and mobile spacing are controlled
+   independently from the root font size.
 ========================================= */
 
+/* Medium laptops and tablets */
+@media (max-width: 1024px) {
+
+  :root {
+    --page-gutter: 1.75rem;
+    --section-space: 7rem;
+  }
+
+  .section {
+    padding-top: var(--section-space);
+    padding-bottom: var(--section-space);
+  }
+}
+
+
+/* Tablets and large phones */
 @media (max-width: 768px) {
 
   :root {
-    --nav-height: 70px;
+    --page-gutter: 1.5rem;
+    --section-space: 5.5rem;
   }
 
   .container {
-    padding-inline: 22px;
+    padding-inline:
+      max(var(--page-gutter), var(--safe-left))
+      max(var(--page-gutter), var(--safe-right));
   }
 
   .section {
-    padding-top: 90px;
-    padding-bottom: 90px;
+    padding-top: var(--section-space);
+    padding-bottom: var(--section-space);
   }
 
   .aurora-blob {
-    filter: blur(80px);
+    filter: blur(4.5rem);
   }
 
-  .card-premium:hover {
-    transform: none;
+  .grid-background {
+    background-size: 3rem 3rem;
+  }
+
+  .grid-fade {
+    background-size: 3rem 3rem;
   }
 }
 
+
+/* Standard mobile phones */
 @media (max-width: 480px) {
 
+  :root {
+    --page-gutter: 1.25rem;
+    --section-space: 4.5rem;
+  }
+
   .container {
-    padding-inline: 18px;
+    padding-inline:
+      max(var(--page-gutter), var(--safe-left))
+      max(var(--page-gutter), var(--safe-right));
   }
 
   .section {
-    padding-top: 70px;
-    padding-bottom: 70px;
+    padding-top: var(--section-space);
+    padding-bottom: var(--section-space);
   }
 
   .btn {
-    padding: 13px 22px;
+    min-height: 2.875rem;
+    padding: 0.8rem 1.4rem;
+    font-size: 0.9rem;
+  }
+
+  .section-label {
+    gap: 0.6rem;
+    letter-spacing: 0.13em;
+  }
+
+  .section-label::before {
+    width: 1.75rem;
+  }
+
+  .card-premium {
+    border-radius: 1.25rem;
+  }
+
+  .glass,
+  .glass-nav {
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+
+  .marquee-track {
+    gap: 1rem;
+    padding-right: 1rem;
   }
 }
 
-/* Touch devices: never show custom cursor */
+
+/* Narrow phones: iPhone 11 Pro and smaller */
+@media (max-width: 390px) {
+
+  :root {
+    --page-gutter: 1.125rem;
+    --section-space: 4rem;
+  }
+
+  .container {
+    padding-inline:
+      max(var(--page-gutter), var(--safe-left))
+      max(var(--page-gutter), var(--safe-right));
+  }
+
+  .section {
+    padding-top: var(--section-space);
+    padding-bottom: var(--section-space);
+  }
+
+  .btn {
+    padding-inline: 1.2rem;
+  }
+
+  .tag {
+    padding: 0.35rem 0.7rem;
+  }
+}
+
+
+/* Very narrow phones */
+@media (max-width: 360px) {
+
+  :root {
+    --page-gutter: 1rem;
+    --section-space: 3.5rem;
+  }
+
+  .container {
+    padding-inline:
+      max(var(--page-gutter), var(--safe-left))
+      max(var(--page-gutter), var(--safe-right));
+  }
+
+  .section {
+    padding-top: var(--section-space);
+    padding-bottom: var(--section-space);
+  }
+
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.11em;
+  }
+
+  .btn {
+    font-size: 0.86rem;
+    padding-inline: 1.05rem;
+  }
+}
+
+
+/* Touch devices */
 @media (hover: none), (pointer: coarse) {
+
+  /* Never show the custom cursor on touch devices */
   .cursor-dot,
   .cursor-ring {
     display: none;
+  }
+
+  body.custom-cursor,
+  body.custom-cursor a,
+  body.custom-cursor button {
+    cursor: auto;
+  }
+
+  /* Lighter noise layer for mobile performance */
+  .noise {
+    mix-blend-mode: normal;
+    opacity: 0.03;
+  }
+
+  /* Prevent iOS Safari input zoom */
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  /* Avoid sticky hover states on touch */
+  .card-premium:active {
+    transform: scale(0.995);
+  }
+
+  /* Improve tap responsiveness */
+  button,
+  a {
+    touch-action: manipulation;
   }
 }
 
