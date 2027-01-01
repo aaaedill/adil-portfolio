@@ -25,13 +25,20 @@ export function ScrollProgress() {
 
 /* =========================================
    GLOBAL BACKGROUND
-   Fixed aurora + fading grid + vignette that
-   sits behind every section.
-
-   Blob sizes: min(rem, vw) means
-   - laptop: exactly the same size as before
-   - phones: never wider than 90% of the screen
+   Stars and two soft corner glows that sit
+   behind every section.
 ========================================= */
+
+// Fixed positions, so the sky is the same on every render
+const STARS = Array.from({ length: 90 }, (_, i) => ({
+  left: `${(i * 61.803) % 100}%`,
+  top: `${(i * 41.421 + (i % 7) * 3.7) % 100}%`,
+  size: i % 11 === 0 ? 3 : i % 3 === 0 ? 2 : 1,
+  opacity: [0.2, 0.35, 0.6][i % 3],
+  twinkle: i % 9 === 0,
+}));
+
+const glow = (color) => `radial-gradient(circle, ${color}, transparent 68%)`;
 
 export function Background() {
   return (
@@ -39,39 +46,28 @@ export function Background() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      <div className="grid-fade absolute inset-0" />
+      {STARS.map((star, i) => (
+        <span
+          key={i}
+          className={`absolute rounded-full bg-ink ${star.twinkle ? "animate-pulse" : ""}`}
+          style={{
+            left: star.left,
+            top: star.top,
+            width: star.size,
+            height: star.size,
+            opacity: star.opacity,
+          }}
+        />
+      ))}
 
-      <div className="aurora">
-        <div
-          className="aurora-blob lime"
-          style={{
-            width: "min(38.75rem, 90vw)",
-            height: "min(38.75rem, 90vw)",
-            top: "-12%",
-            left: "-8%",
-          }}
-        />
-        <div
-          className="aurora-blob deep"
-          style={{
-            width: "min(35rem, 90vw)",
-            height: "min(35rem, 90vw)",
-            top: "35%",
-            right: "-12%",
-          }}
-        />
-        <div
-          className="aurora-blob cool"
-          style={{
-            width: "min(32.5rem, 90vw)",
-            height: "min(32.5rem, 90vw)",
-            bottom: "-15%",
-            left: "25%",
-          }}
-        />
-      </div>
-
-      <div className="vignette absolute inset-0" />
+      <div
+        className="animate-aurora absolute -top-[25%] -right-[15%] size-[min(48rem,110vw)]"
+        style={{ background: glow("rgba(139, 77, 255, 0.3)") }}
+      />
+      <div
+        className="animate-aurora absolute -bottom-[25%] -left-[15%] size-[min(44rem,100vw)]"
+        style={{ background: glow("rgba(255, 122, 89, 0.18)") }}
+      />
     </div>
   );
 }
@@ -184,42 +180,56 @@ export function Preloader({ onDone }) {
       {visible && (
         <motion.div
           key="preloader"
-          className="fixed inset-0 z-[300] flex flex-col items-center justify-center bg-[#08090B]"
-          exit={{ y: "-100%" }}
-          transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+          className="fixed inset-0 z-[300] flex flex-col items-center justify-center overflow-hidden bg-bg"
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
         >
-          <div className="aurora">
-            {/* inset-0 + margin:auto centres the blob on every screen size
-                (on a laptop it lands almost exactly where it was before) */}
+          {/* The eclipse: the moon slides over the sun as the count climbs.
+              It swells on the way out */}
+          <motion.div
+            className="relative size-[min(17rem,68vw)]"
+            exit={{ scale: 1.8 }}
+            transition={{ duration: 0.8, ease: [0.76, 0, 0.24, 1] }}
+          >
             <div
-              className="aurora-blob lime"
+              className="absolute inset-0 rounded-full"
               style={{
-                width: "min(30rem, 80vw)",
-                height: "min(30rem, 80vw)",
-                inset: 0,
-                margin: "auto",
+                background: "#FF9D75",
+                boxShadow: "0 0 50px #FF7A59, 0 0 130px #8B4DFF",
               }}
             />
-          </div>
+            <div
+              className="absolute inset-0 rounded-full bg-bg"
+              style={{
+                transform: `translate(${(100 - count) * 0.32 + 8}%, -2%) scale(0.985)`,
+              }}
+            />
+
+            <div
+              className="absolute inset-0 flex items-center justify-center font-heading text-[clamp(3rem,12vw,4rem)] font-semibold leading-none tracking-tighter text-ink"
+              style={{ textShadow: "0 0 18px rgba(13, 8, 20, 0.9)" }}
+            >
+              {String(count).padStart(2, "0")}
+              <span className="ml-1 text-[0.5em] text-signal">%</span>
+            </div>
+          </motion.div>
 
           <motion.p
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="relative z-10 font-mono text-xs uppercase tracking-[0.3em] text-accent"
+            className="relative mt-16 font-mono text-xs uppercase tracking-[0.4em] text-accent"
           >
             Adil Abdullah
           </motion.p>
 
-          <div className="relative z-10 mt-4 font-heading text-[clamp(4rem,14vw,9rem)] font-semibold leading-none tracking-tighter text-ink">
-            {String(count).padStart(2, "0")}
-            <span className="text-accent">%</span>
-          </div>
-
-          <div className="relative z-10 mt-8 h-[2px] w-56 overflow-hidden rounded-full bg-white/10">
-            <motion.div
-              className="h-full origin-left bg-accent"
-              style={{ scaleX: count / 100 }}
+          <div className="relative mt-5 h-[2px] w-56 overflow-hidden rounded-full bg-ink/10">
+            <div
+              className="h-full origin-left"
+              style={{
+                background: "var(--accent-gradient)",
+                transform: `scaleX(${count / 100})`,
+              }}
             />
           </div>
         </motion.div>

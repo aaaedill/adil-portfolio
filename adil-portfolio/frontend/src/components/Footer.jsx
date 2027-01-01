@@ -1,4 +1,3 @@
-
 import React from "react";
 import { ArrowUp, ArrowUpRight, Mail } from "lucide-react";
 
@@ -23,96 +22,231 @@ const links = [
   { name: "Contact", href: "#contact" },
 ];
 
-/* shared look for the small uppercase column titles (grows a little on big screens) */
-const columnTitle =
-  "mb-3 font-mono text-[length:max(0.75rem,10.5px)] font-medium uppercase tracking-[0.16em] text-ink-mute sm:mb-4 lg:mb-5 2xl:text-[0.85rem]";
-
-/* shared look for every link in the columns */
-const linkText =
-  "text-[length:max(0.92rem,13px)] xl:text-[0.98rem] 2xl:text-[1.08rem]";
-
-/*
-  Layout map
-  < 640px    : brand on top, Navigate + Connect side by side, email below
-  640-767px  : same grid with more breathing room
-  768-1023px : brand as a wide row (text left, status right), then 3 equal columns
-  1024px+    : four columns (brand | Navigate | Connect | email)
-  1280px+    : wider gaps and slightly larger type
-  1536px+    : roomiest spacing, larger logo, type and name
-*/
+/* ==========================================
+   FOOTER — columns, then an eclipse rising
+   behind the name
+   Phones: brand, Navigate + Connect side by side, email.
+   1024px and up: four columns.
+========================================== */
 
 function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-white/[0.08] bg-[#08090B]/80 md:backdrop-blur-sm">
-      {/* top glow */}
-      <div className="spotlight pointer-events-none absolute inset-x-0 top-0 h-72" />
+    <footer className="fo-root">
+      <style>{`
+        .fo-root {
+          position: relative;
+          overflow: hidden;
+          text-align: left;
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+          background: #0d0814;
+        }
 
-      <div className="container relative z-10 pt-12 sm:pt-16 lg:pt-20 2xl:pt-24">
-        {/* =========================================
-            LINK COLUMNS
-        ========================================= */}
+        .fo-cols {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 1.75rem 1rem;
+          padding-top: 2.5rem;
+        }
 
-        <div className="grid grid-cols-2 gap-x-6 gap-y-9 pb-4 sm:gap-x-10 sm:gap-y-10 md:grid-cols-3 md:gap-x-8 lg:grid-cols-[1.6fr_1fr_1fr_1.3fr] lg:gap-12 xl:gap-16 2xl:gap-24">
-          {/* brand: a row at tablet width, a column on phones and laptops */}
-          <div className="col-span-2 min-w-0 md:col-span-3 md:grid md:grid-cols-[1fr_auto] md:items-end md:gap-8 lg:col-span-1 lg:block">
-            <div className="min-w-0">
+        .fo-brand,
+        .fo-mail { grid-column: span 2; min-width: 0; }
 
-              {/* FOOTER LOGO */}
+        .fo-logo {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 3rem;
+          height: 3rem;
+          border: 2px solid #b07cff;
+          border-radius: 9999px;
+          box-shadow: 0 0 20px rgba(255, 138, 101, 0.45);
+          transition: transform 0.3s ease;
+        }
 
-              <a
-                href="#home"
-                aria-label="AD - Back to home"
-                className="
-                  inline-flex
-                  w-fit
-                  items-center
-                  justify-start
-                  transition-transform
-                  duration-300
-                  hover:scale-105
-                "
-              >
-                <img
-                  src="/ad-logo.png"
-                  alt="AD Logo"
-                  className="
-                    h-10
-                    w-10
-                    object-contain
-                    sm:h-11 sm:w-11
-                    xl:h-12 xl:w-12
-                    2xl:h-14 2xl:w-14
-                  "
-                />
-              </a>
+        .fo-logo:hover { transform: scale(1.07); }
+        .fo-logo img { width: 70%; height: 70%; object-fit: contain; }
 
-              <p className="mt-4 max-w-xs text-[length:max(0.92rem,13px)] sm:mt-5 sm:max-w-sm md:max-w-md lg:max-w-xs xl:max-w-sm xl:text-[1rem] 2xl:max-w-md 2xl:text-[1.1rem]">
-                Full-stack MERN developer crafting fast, polished and
-                user-focused web experiences.
-              </p>
-            </div>
+        .fo-tagline {
+          max-width: 20rem;
+          margin-top: 1rem;
+          font-size: 0.85rem;
+          line-height: 1.75;
+        }
 
-            <div className="mt-5 inline-flex max-w-full items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 sm:mt-6 md:mt-0 lg:mt-6 2xl:px-5 2xl:py-2.5">
+        .fo-status {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.7rem;
+          max-width: 100%;
+          margin-top: 1rem;
+          padding: 0.5rem 0.9rem;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 9999px;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 0.68rem;
+          color: #afa3bd;
+        }
+
+        .fo-title {
+          margin-bottom: 0.75rem;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 0.7rem;
+          font-weight: 500;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: #ff8a65;
+        }
+
+        .fo-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.375rem 0;
+          font-size: 0.88rem;
+          color: #afa3bd;
+          transition: color 0.3s ease;
+        }
+
+        .fo-link:hover { color: #b07cff; }
+
+        .fo-email { overflow-wrap: anywhere; color: #f6effa; }
+
+        /* ── Eclipse horizon ── */
+        .fo-horizon {
+          position: relative;
+          height: clamp(8rem, 18vw, 15rem);
+          margin-top: 1rem;
+          overflow: hidden;
+          pointer-events: none;
+          user-select: none;
+          -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
+          mask-image: linear-gradient(to bottom, transparent, #000 30%);
+        }
+
+        .fo-sun {
+          position: absolute;
+          top: 38%;
+          left: 50%;
+          width: clamp(30rem, 70vw, 75rem);
+          aspect-ratio: 1;
+          transform: translateX(-50%);
+          border-radius: 50%;
+          background: #0d0814;
+          box-shadow: 0 -3px 0 #ff8a65,
+                      0 -12px 40px 6px rgba(176, 124, 255, 0.5),
+                      0 -24px 80px 22px rgba(255, 138, 101, 0.2);
+        }
+
+        .fo-name {
+          position: absolute;
+          right: 0;
+          bottom: 0.75rem;
+          left: 0;
+          text-align: center;
+          white-space: nowrap;
+          font-family: Sora, sans-serif;
+          font-size: clamp(2rem, 10vw, 11rem);
+          font-weight: 600;
+          line-height: 1;
+          letter-spacing: -0.05em;
+          text-transform: uppercase;
+          color: rgba(176, 124, 255, 0.28);
+        }
+
+        /* ── Bottom bar ── */
+        .fo-bar {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          justify-content: space-between;
+          gap: 0.75rem 1rem;
+          padding-top: 1.25rem;
+          padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.75rem);
+          border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .fo-copy { order: 1; min-width: 0; font-size: 0.75rem; color: #8a7f99; }
+
+        .fo-top {
+          order: 2;
+          display: inline-flex;
+          flex: none;
+          align-items: center;
+          gap: 0.75rem;
+          font-size: 0.85rem;
+          color: #afa3bd;
+        }
+
+        .fo-top-text { display: none; }
+
+        .fo-circle {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 2.75rem;
+          height: 2.75rem;
+          border: 1px solid rgba(255, 255, 255, 0.14);
+          border-radius: 9999px;
+          transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        .fo-top:hover .fo-circle { transform: translateY(-4px); background: #b07cff; color: #160b1f; }
+
+        .fo-credit {
+          order: 3;
+          width: 100%;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 0.62rem;
+          letter-spacing: 0.12em;
+          color: #8a7f99;
+        }
+
+        @media (min-width: 640px) {
+          .fo-cols { gap: 2.5rem 2rem; padding-top: 4rem; }
+          .fo-tagline { font-size: 0.95rem; }
+          .fo-link { font-size: 0.95rem; }
+          .fo-top-text { display: inline; }
+        }
+
+        @media (min-width: 768px) {
+          .fo-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+          .fo-brand { grid-column: span 3; }
+          .fo-mail { grid-column: auto; }
+          .fo-credit { order: 2; width: auto; }
+          .fo-top { order: 3; }
+        }
+
+        @media (min-width: 1024px) {
+          .fo-cols { grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 3rem; }
+          .fo-brand { grid-column: auto; }
+        }
+      `}</style>
+
+      <div className="container">
+        <div className="fo-cols">
+          <div className="fo-brand">
+            <a href="#home" aria-label="AD - Back to home" className="fo-logo">
+              <img src="/ad-logo.png" alt="AD Logo" />
+            </a>
+
+            <p className="fo-tagline">
+              Full-stack MERN developer crafting fast, polished and
+              user-focused web experiences.
+            </p>
+
+            <div className="fo-status">
               <span className="status-dot shrink-0" />
-              <span className="font-mono text-[length:max(0.75rem,10.5px)] text-ink-soft 2xl:text-[0.85rem]">
-                Available for opportunities
-              </span>
+              <span>Available for opportunities</span>
             </div>
           </div>
 
-          {/* navigation */}
           <div className="min-w-0">
-            <h3 className={columnTitle}>Navigate</h3>
+            <h3 className="fo-title">Navigate</h3>
 
-            {/* py-1.5 makes every link an easy tap target without changing the laptop spacing */}
-            <ul className="flex flex-col">
+            <ul className="flex flex-col items-start">
               {links.map((l) => (
                 <li key={l.name}>
-                  <a
-                    href={l.href}
-                    className={`group inline-flex items-center gap-2 py-1.5 text-ink-soft transition-colors hover:text-accent ${linkText}`}
-                  >
-                    <span className="h-px w-0 bg-accent transition-all duration-300 group-hover:w-3" />
+                  <a href={l.href} className="fo-link">
                     {l.name}
                   </a>
                 </li>
@@ -120,35 +254,30 @@ function Footer() {
             </ul>
           </div>
 
-          {/* socials */}
           <div className="min-w-0">
-            <h3 className={columnTitle}>Connect</h3>
+            <h3 className="fo-title">Connect</h3>
 
-            <ul className="flex flex-col">
+            <ul className="flex flex-col items-start">
               {socials.map((s) => (
                 <li key={s.name}>
                   <a
                     href={s.href}
                     target={s.href.startsWith("http") ? "_blank" : undefined}
                     rel="noreferrer"
-                    className={`group inline-flex items-center gap-1.5 py-1.5 text-ink-soft transition-colors hover:text-accent ${linkText}`}
+                    className="fo-link"
                   >
                     {s.name}
-                    <ArrowUpRight className="size-[0.9375rem] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    <ArrowUpRight className="size-[0.9375rem]" />
                   </a>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* mail */}
-          <div className="col-span-2 min-w-0 md:col-span-1">
-            <h3 className={columnTitle}>Say hello</h3>
+          <div className="fo-mail">
+            <h3 className="fo-title">Say hello</h3>
 
-            <a
-              href={`mailto:${EMAIL}`}
-              className={`inline-flex items-center gap-2 break-all py-1.5 text-ink-soft transition-colors hover:text-accent sm:break-words sm:[overflow-wrap:anywhere] ${linkText}`}
-            >
+            <a href={`mailto:${EMAIL}`} className="fo-link fo-email">
               <Mail className="size-4 shrink-0" />
               {EMAIL}
             </a>
@@ -156,46 +285,25 @@ function Footer() {
         </div>
       </div>
 
-      {/* =========================================
-          GIANT OUTLINED NAME
-          Scales with the screen width, with a higher cap on big monitors.
-      ========================================= */}
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none relative z-0 mt-10 select-none overflow-hidden text-center sm:mt-12 md:mt-16 2xl:mt-20"
-      >
-        <p className="text-outline whitespace-nowrap font-heading text-[clamp(2rem,10.5vw,12rem)] font-bold uppercase leading-[0.85] tracking-[-0.05em] 2xl:text-[clamp(12rem,10.5vw,15rem)]">
-          Adil Abdullah
-        </p>
-        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#08090B] to-transparent" />
+      <div aria-hidden="true" className="fo-horizon">
+        <div className="fo-sun" />
+        <p className="fo-name">Adil Abdullah</p>
       </div>
 
-      {/* =========================================
-          BOTTOM BAR
-          Phones: copyright + back-to-top on one row, credit line below.
-          768px and up: one row (copyright | credit | back to top).
-      ========================================= */}
-
-      <div className="container relative z-10 pb-[calc(env(safe-area-inset-bottom,0px)_+_2rem)] 2xl:pb-[calc(env(safe-area-inset-bottom,0px)_+_2.5rem)]">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-4 border-t border-white/[0.08] pt-5 md:flex-nowrap md:gap-x-6 md:pt-6 2xl:pt-8">
-          <p className="order-1 min-w-0 text-[length:max(0.8rem,12px)] text-ink-mute 2xl:text-[0.92rem]">
+      <div className="container">
+        <div className="fo-bar">
+          <p className="fo-copy">
             © {new Date().getFullYear()} Adil Abdullah. All rights reserved.
           </p>
 
-          <a
-            href="#home"
-            aria-label="Back to top"
-            className="group order-2 inline-flex shrink-0 items-center gap-3 text-[0.85rem] text-ink-soft transition-colors hover:text-accent md:order-3 2xl:text-[0.95rem]"
-          >
-            <span className="hidden sm:inline">Back to top</span>
-            {/* circle stays at least 44px so it is easy to tap */}
-            <span className="flex h-[max(2.5rem,44px)] w-[max(2.5rem,44px)] items-center justify-center rounded-full border border-white/10 bg-white/[0.03] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-accent group-hover:bg-accent group-hover:text-[#08090B]">
+          <a href="#home" aria-label="Back to top" className="fo-top">
+            <span className="fo-top-text">Back to top</span>
+            <span className="fo-circle">
               <ArrowUp className="size-4" />
             </span>
           </a>
 
-          <span className="order-3 w-full font-mono text-[length:max(0.65rem,10px)] tracking-[0.12em] text-ink-mute md:order-2 md:w-auto md:text-center 2xl:text-[0.78rem]">
+          <span className="fo-credit">
             DESIGNED &amp; BUILT WITH REACT + MOTION
           </span>
         </div>

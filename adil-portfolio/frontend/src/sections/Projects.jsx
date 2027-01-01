@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Code2, ExternalLink, ArrowUpRight } from "lucide-react";
 
@@ -95,61 +95,37 @@ function Reveal({ children, delay = 0, className = "" }) {
 }
 
 /* =========================================
-   PROJECT PREVIEW (screenshot or stylised)
+   PREVIEW (your screenshot, or a simple
+   placeholder when image is "" or fails)
 ========================================= */
 
 function Preview({ project }) {
-  return (
-    <div className="pp-preview border border-white/10 bg-[#0D0F13] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)]">
-      {/* browser bar */}
-      <div className="pp-bar border-b border-white/[0.07] bg-[#181B21]">
-        <div className="flex gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-[#EF4444]" />
-          <span className="h-2 w-2 rounded-full bg-[#EAB308]" />
-          <span className="h-2 w-2 rounded-full bg-[#22C55E]" />
-        </div>
+  const [failed, setFailed] = useState(false);
 
-        <div className="pp-url bg-white/[0.05] font-mono text-ink-mute">
+  return (
+    <div className="pp-preview">
+      <div className="pp-bar" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <span className="pp-url">
           {project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.app
-        </div>
+        </span>
       </div>
 
-      {/* content */}
-      <div className="pp-shot transition-transform duration-700 ease-out group-hover:scale-[1.04]">
-        {project.image ? (
+      <div className="pp-shot">
+        {project.image && !failed ? (
           <img
             src={project.image}
             alt={`${project.title} preview`}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-cover object-top"
+            onError={() => setFailed(true)}
           />
         ) : (
-          <>
-            <div className="absolute -left-10 -top-10 h-48 w-48 rounded-full bg-accent/30 blur-[70px]" />
-
-            <div className="absolute -bottom-12 right-0 h-48 w-56 rounded-full bg-accent-deep/30 blur-[80px]" />
-
-            <div className="absolute inset-0 grid-background opacity-60" />
-
-            <span className="text-outline absolute right-5 top-3 font-heading text-[clamp(3.5rem,9vw,6rem)] font-bold leading-none tracking-tighter">
-              {project.number}
-            </span>
-
-            <div className="absolute inset-x-6 bottom-6 space-y-3 sm:inset-x-8 sm:bottom-8">
-              <div className="h-3 w-2/5 rounded-full bg-accent/70" />
-
-              <div className="h-2 w-3/4 rounded-full bg-white/15" />
-
-              <div className="h-2 w-1/2 rounded-full bg-white/10" />
-
-              <div className="flex gap-2 pt-2">
-                <div className="h-7 w-20 rounded-full bg-accent" />
-
-                <div className="h-7 w-16 rounded-full border border-white/20" />
-              </div>
-            </div>
-          </>
+          <div className="pp-placeholder" aria-hidden="true">
+            {project.number}
+          </div>
         )}
       </div>
     </div>
@@ -157,289 +133,213 @@ function Preview({ project }) {
 }
 
 /* =========================================
-   PROJECT CARD
-   Below 1024px: info on top, preview below (stacked).
-   1024px and up: side by side, alternating sides.
-========================================= */
-
-function ProjectCard({ project, index }) {
-  const flip = index % 2 === 1;
-  const reduce = useReducedMotion();
-
-  const onMove = (e) => {
-    if (e.pointerType && e.pointerType !== "mouse") return;
-
-    const r = e.currentTarget.getBoundingClientRect();
-
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-
-  return (
-    <motion.article
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 60 }}
-      whileInView={reduce ? { opacity: 1 } : { opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-80px" }}
-      transition={reduce ? { duration: 0.01 } : { duration: 1, ease: EASE }}
-    >
-      <div onPointerMove={onMove} className="pp-card card-premium group">
-        <div className="pp-grid relative z-10">
-          {/* INFO */}
-          <div className={`pp-info ${flip ? "pp-info--flip" : ""}`}>
-            <div className="pp-meta">
-              <span className="pp-num font-mono font-medium text-accent">
-                {project.number}
-              </span>
-
-              <span className="h-px w-8 bg-accent/40" />
-
-              <span className="pp-cat font-mono font-medium tracking-[0.1em] text-accent">
-                {project.category}
-              </span>
-            </div>
-
-            <h3 className="pp-title font-semibold leading-[1.15] tracking-[-0.04em] transition-colors duration-300 group-hover:text-accent">
-              {project.title}
-            </h3>
-
-            <p className="pp-desc">{project.description}</p>
-
-            <div className="pp-tags">
-              {project.technologies.map((tech) => (
-                <span key={tech} className="tag">
-                  {tech}
-                </span>
-              ))}
-            </div>
-
-            {(project.live || project.code) && (
-              <div className="pp-actions">
-                {project.live && (
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Live preview of ${project.title}`}
-                    className="btn btn-primary pp-btn"
-                  >
-                    Live Demo
-                    <ExternalLink className="size-[1.0625rem]" />
-                  </a>
-                )}
-
-                {project.code && (
-                  <a
-                    href={project.code}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Code repository for ${project.title}`}
-                    className="btn btn-ghost pp-btn"
-                  >
-                    <Code2 className="size-[1.0625rem]" />
-                    Source Code
-                  </a>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* VISUAL */}
-          <div className={`pp-visual ${flip ? "pp-visual--flip" : ""}`}>
-            <Preview project={project} />
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-/* =========================================
-   PROJECTS SECTION
+   PROJECTS SECTION — list on the left,
+   selected project on the right
 ========================================= */
 
 function Projects() {
+  const [active, setActive] = useState(0);
+
   return (
-    <section id="projects" className="section pp-root">
+    <section id="projects" className="section pj-root">
       <style>{`
-        .pp-root {
-          /* responsive scale (overridden per breakpoint below) */
-          --pp-head-mt: 1.25rem;          /* label → heading row */
-          --pp-list-mt: 2.5rem;           /* heading → first card */
-          --pp-list-gap: 1.5rem;          /* between cards */
-          --pp-more-mt: 2.5rem;
-          --pp-more-fs: 0.95rem;
-          --pp-h2-max: 3.5rem;
-          --pp-count-fs: 0.72rem;
+        .pj-root { text-align: left; }
 
-          /* card */
-          --pp-card-pad: 1.25rem;
-          --pp-card-gap: 1.5rem;          /* info ↔ preview */
-          --pp-meta-mb: 1rem;
-          --pp-num-fs: 1rem;
-          --pp-cat-fs: 0.66rem;
-          --pp-title-max: 1.9rem;
-          --pp-title-mb: 0.75rem;
-          --pp-desc-fs: 0.92rem;
-          --pp-desc-mb: 1.5rem;
-          --pp-actions-mt: 1.5rem;
-          --pp-actions-gap: 0.75rem;
-
-          /* preview */
-          --pp-bar-h: 2.25rem;
-          --pp-bar-px: 0.75rem;
-          --pp-url-fs: 0.6rem;
-        }
-
-        .pp-root .container { min-width: 0; }
-
-        /* ── Heading row ── */
-        .pp-head {
-          display: flex;
-          flex-direction: column;
-          gap: 0.75rem;
-          margin-top: var(--pp-head-mt);
-        }
-
-        .pp-h2 {
-          max-width: 46.875rem;
-          font-size: clamp(2rem, 9vw, var(--pp-h2-max));
-          font-weight: 600;
-          line-height: 1.12;
-          letter-spacing: -0.06em;
-        }
-
-        .pp-count {
-          white-space: nowrap;
-          font-size: var(--pp-count-fs);
-          letter-spacing: 0.1em;
-        }
-
-        /* ── Card list ── */
-        .pp-list {
-          display: flex;
-          flex-direction: column;
-          gap: var(--pp-list-gap);
-          margin-top: var(--pp-list-mt);
-        }
-
-        .pp-card { padding: var(--pp-card-pad); }
-
-        .pp-grid {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr);
-          align-items: center;
-          gap: var(--pp-card-gap);
-        }
-
-        .pp-info {
-          min-width: 0;
-          /* lets the title size itself from the real column width */
-          container-type: inline-size;
-        }
-
-        .pp-visual { min-width: 0; }
-
-        .pp-meta {
+        .pj-head {
           display: flex;
           flex-wrap: wrap;
-          align-items: center;
-          gap: 0.5rem 1rem;
-          margin-bottom: var(--pp-meta-mb);
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 0.25rem 1.5rem;
+          margin-top: 1rem;
         }
 
-        .pp-num { font-size: var(--pp-num-fs); }
-        .pp-cat { font-size: var(--pp-cat-fs); }
+        .pj-h2 {
+          font-size: clamp(2rem, 8vw, 4.25rem);
+          font-weight: 600;
+          line-height: 1.12;
+          letter-spacing: -0.05em;
+        }
 
-        .pp-title {
-          margin-bottom: var(--pp-title-mb);
-          font-size: clamp(1.5rem, 6.5vw, var(--pp-title-max));
-          font-size: clamp(1.5rem, 8.5cqi, var(--pp-title-max));
-          overflow-wrap: anywhere;
+        .pj-count { padding-bottom: 0.4rem; font-size: 0.7rem; letter-spacing: 0.1em; }
+
+        .pj-layout {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          align-items: start;
+          gap: 0.875rem;
+          margin-top: 1.5rem;
+        }
+
+        /* phones: three number buttons in a row */
+        .pj-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+
+        .pj-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 0.875rem;
+          min-height: 2.75rem;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 9999px;
+          text-align: left;
+          cursor: pointer;
+          transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .pj-row:hover { border-color: rgba(176, 124, 255, 0.5); }
+        .pj-row.is-on { background: #221833; border-color: rgba(176, 124, 255, 0.6); }
+
+        .pj-num { font-family: "JetBrains Mono", monospace; font-size: 0.75rem; color: #8a7f99; }
+        .is-on .pj-num { color: #ff8a65; }
+
+        .pj-row-text { display: none; }
+
+        .pj-stage {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          min-width: 0;
+          padding: 0.875rem;
+          border: 1px solid rgba(255, 255, 255, 0.09);
+          border-radius: 1.5rem;
+          background: #191125;
+        }
+
+        .pj-panel {
+          grid-area: 1 / 1;
+          min-width: 0;
+          visibility: hidden;
+          opacity: 0;
+          transition: opacity 0.35s ease, visibility 0.35s;
+        }
+
+        .pj-panel.is-on { visibility: visible; opacity: 1; }
+
+        .pj-info { margin-top: 0.875rem; }
+
+        .pj-title {
+          margin-top: 0.4rem;
+          font-size: clamp(1.2rem, 5vw, 1.9rem);
+          font-weight: 600;
+          line-height: 1.25;
+          letter-spacing: -0.03em;
+        }
+
+        .pp-cat {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 0.62rem;
+          letter-spacing: 0.1em;
+          color: #b07cff;
         }
 
         .pp-desc {
-          max-width: 35rem;
-          margin-bottom: var(--pp-desc-mb);
-          font-size: var(--pp-desc-fs);
-          line-height: 1.9;
+          margin-top: 0.5rem;
+          font-size: 0.82rem;
+          line-height: 1.65;
         }
 
         .pp-tags {
           display: flex;
           flex-wrap: wrap;
-          gap: 0.5rem;
+          gap: 0.375rem;
+          margin-top: 0.75rem;
         }
 
-        /* buttons share the row on phones, natural width from 640px */
+        .pj-root .pp-tags .tag {
+          padding: 0.2rem 0.6rem;
+          font-size: 0.66rem;
+        }
+
         .pp-actions {
           display: flex;
           flex-wrap: wrap;
-          gap: var(--pp-actions-gap);
-          margin-top: var(--pp-actions-mt);
+          gap: 0.5rem;
+          margin-top: 1rem;
         }
 
-        .pp-root .pp-btn {
+        .pj-root .pp-btn {
           flex: 1 1 auto;
           display: inline-flex;
           align-items: center;
           justify-content: center;
+          gap: 0.4rem;
           min-height: 2.75rem;
+          padding-inline: 0.875rem;
+          font-size: 0.8rem;
         }
 
-        /* ── Preview ── */
         .pp-preview {
-          position: relative;
+          display: flex;
+          flex-direction: column;
           width: 100%;
           aspect-ratio: 16 / 10;
           overflow: hidden;
-          border-radius: 0.75rem;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 0.875rem;
+          background: #0d0814;
         }
 
         .pp-bar {
-          position: relative;
-          z-index: 20;
           display: flex;
+          flex: none;
           align-items: center;
-          gap: 0.75rem;
-          height: var(--pp-bar-h);
-          padding: 0 var(--pp-bar-px);
+          gap: 0.375rem;
+          height: 1.75rem;
+          padding: 0 0.75rem;
+          background: #221833;
+        }
+
+        .pp-bar i {
+          width: 0.45rem;
+          height: 0.45rem;
+          border-radius: 9999px;
+          background: rgba(255, 255, 255, 0.22);
         }
 
         .pp-url {
           display: none;
+          margin: 0 auto;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 0.6rem;
+          color: #8a7f99;
+        }
+
+        .pp-shot { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+
+        .pp-shot img {
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: top;
+          transition: transform 0.7s ease;
+        }
+
+        .pj-panel:hover .pp-shot img { transform: scale(1.04); }
+
+        .pp-placeholder {
+          display: flex;
+          position: absolute;
+          inset: 0;
           align-items: center;
           justify-content: center;
-          width: 50%;
-          height: 1.25rem;
-          margin: 0 auto;
-          border-radius: 9999px;
-          font-size: var(--pp-url-fs);
-          white-space: nowrap;
-          overflow: hidden;
+          font-family: Sora, sans-serif;
+          font-size: 4rem;
+          font-weight: 600;
+          color: rgba(176, 124, 255, 0.35);
+          background: radial-gradient(circle at 20% 10%, rgba(255, 138, 101, 0.2), transparent 55%),
+                      radial-gradient(circle at 90% 90%, rgba(176, 124, 255, 0.25), transparent 55%);
         }
 
-        .pp-shot {
-          position: absolute;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          top: var(--pp-bar-h);
-          overflow: hidden;
-        }
-
-        /* ── "More on GitHub" ── */
-        .pp-more {
-          display: flex;
-          justify-content: center;
-          margin-top: var(--pp-more-mt);
-        }
+        .pp-more { display: flex; justify-content: center; margin-top: 2rem; }
 
         .pp-more a {
           display: inline-flex;
           align-items: center;
           gap: 0.75rem;
           min-height: 2.75rem;
-          font-size: var(--pp-more-fs);
+          font-size: 0.95rem;
         }
 
         .pp-more-arrow {
@@ -451,126 +351,30 @@ function Projects() {
           border-radius: 9999px;
         }
 
-        /* ══════════ Responsive scale ══════════ */
-
-        /* ≥ 480px */
-        @media (min-width: 480px) {
-          .pp-root {
-            --pp-head-mt: 1.375rem;
-            --pp-list-mt: 3rem;
-            --pp-h2-max: 3.75rem;
-            --pp-card-pad: 1.5rem;
-            --pp-title-max: 2.1rem;
-            --pp-desc-fs: 0.95rem;
-            --pp-cat-fs: 0.68rem;
-          }
-        }
-
-        /* ≥ 640px: tablets. Heading + count share a row, buttons natural width */
         @media (min-width: 640px) {
-          .pp-root {
-            --pp-head-mt: 1.5rem;
-            --pp-list-mt: 3.5rem;
-            --pp-list-gap: 2rem;
-            --pp-more-mt: 3rem;
-            --pp-h2-max: 4.25rem;
-            --pp-card-pad: 2rem;
-            --pp-card-gap: 2rem;
-            --pp-meta-mb: 1.25rem;
-            --pp-cat-fs: 0.7rem;
-            --pp-title-max: 2.4rem;
-            --pp-title-mb: 1rem;
-            --pp-desc-fs: 1rem;
-            --pp-desc-mb: 1.75rem;
-            --pp-actions-mt: 2rem;
-            --pp-actions-gap: 0.875rem;
-            --pp-bar-h: 2.5rem;
-            --pp-bar-px: 1rem;
-          }
-
-          .pp-head {
-            flex-direction: row;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 1.5rem;
-          }
-
-          .pp-count { padding-bottom: 0.5rem; }
-
-          .pp-root .pp-btn { flex: 0 0 auto; }
-
-          .pp-url { display: flex; }
+          .pj-stage { padding: 1.25rem; }
+          .pp-url { display: block; }
+          .pp-cat { font-size: 0.68rem; }
+          .pp-desc { font-size: 0.95rem; }
+          .pj-root .pp-tags .tag { padding: 0.3rem 0.75rem; font-size: 0.72rem; }
+          .pj-root .pp-btn { flex: 0 0 auto; padding-inline: 1.25rem; font-size: 0.875rem; }
+          .pj-info { margin-top: 1.25rem; }
         }
 
-        /* ≥ 768px */
-        @media (min-width: 768px) {
-          .pp-root {
-            --pp-list-mt: 3.5rem;
-            --pp-card-pad: 2.25rem;
-            --pp-title-max: 2.5rem;
-          }
-        }
-
-        /* ≥ 1024px: laptops. Info and preview side by side, alternating */
+        /* laptops: named list beside the stage */
         @media (min-width: 1024px) {
-          .pp-root {
-            --pp-list-mt: 4rem;
-            --pp-h2-max: 4.4rem;
-            --pp-card-pad: 2.5rem;
-            --pp-card-gap: 3.5rem;
-            --pp-title-max: 2.4rem;
-            --pp-desc-fs: 1.0625rem;
-          }
-
-          .pp-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
-
-          .pp-info--flip { order: 2; }
-          .pp-visual--flip { order: 1; }
+          .pj-layout { grid-template-columns: 19rem minmax(0, 1fr); gap: 1.75rem; margin-top: 2rem; }
+          .pj-list { display: flex; flex-direction: column; }
+          .pj-row { justify-content: flex-start; align-items: flex-start; padding: 1.1rem 1rem; border-radius: 1.25rem; }
+          .pj-row-text { display: block; min-width: 0; }
+          .pj-row-title { display: block; font-family: Sora, sans-serif; font-weight: 600; font-size: 0.95rem; line-height: 1.4; }
+          .pj-row-cat { display: block; margin-top: 0.4rem; font-family: "JetBrains Mono", monospace; font-size: 0.6rem; letter-spacing: 0.1em; color: #b07cff; }
+          .pp-preview { aspect-ratio: auto; height: clamp(14rem, calc(100vh - 26rem), 24rem); }
         }
 
-        /* ≥ 1280px: desktops */
-        @media (min-width: 1280px) {
-          .pp-root {
-            --pp-list-gap: 2.5rem;
-            --pp-card-pad: 2.75rem;
-            --pp-card-gap: 4rem;
-            --pp-title-max: 2.5rem;
-          }
-        }
-
-        /* ≥ 1536px: large monitors */
         @media (min-width: 1536px) {
-          .pp-root {
-            --pp-list-mt: 4.5rem;
-            --pp-list-gap: 3rem;
-            --pp-h2-max: 4.8rem;
-            --pp-card-pad: 3rem;
-            --pp-card-gap: 5rem;
-            --pp-num-fs: 1.125rem;
-            --pp-cat-fs: 0.75rem;
-            --pp-title-max: 2.75rem;
-            --pp-desc-fs: 1.125rem;
-            --pp-more-fs: 1rem;
-            --pp-bar-h: 2.75rem;
-          }
-        }
-
-        /* ≥ 1920px: ultra-wide */
-        @media (min-width: 1920px) {
-          .pp-root {
-            --pp-h2-max: 5.2rem;
-            --pp-title-max: 3rem;
-          }
-        }
-
-        /* ── Very narrow phones ── */
-        @media (max-width: 359px) {
-          .pp-root {
-            --pp-card-pad: 1.125rem;
-            --pp-actions-gap: 0.5rem;
-          }
+          .pj-layout { grid-template-columns: 23rem minmax(0, 1fr); gap: 2.5rem; }
+          .pp-preview { height: clamp(20rem, calc(100vh - 28rem), 30rem); }
         }
       `}</style>
 
@@ -579,21 +383,95 @@ function Projects() {
           <p className="section-label">03 / SELECTED PROJECTS</p>
         </Reveal>
 
-        <Reveal delay={0.1} className="pp-head">
-          <h2 className="pp-h2">
+        <Reveal delay={0.1} className="pj-head">
+          <h2 className="pj-h2">
             Things I&apos;ve <span className="gradient-text">built.</span>
           </h2>
 
-          <span className="pp-count font-mono text-ink-mute">
+          <span className="pj-count font-mono text-ink-mute">
             {String(projects.length).padStart(2, "0")} PROJECTS
           </span>
         </Reveal>
 
-        <div className="pp-list">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.number} project={project} index={i} />
-          ))}
-        </div>
+        <Reveal className="pj-layout">
+          {/* selector */}
+          <div className="pj-list">
+            {projects.map((project, i) => (
+              <button
+                key={project.number}
+                type="button"
+                className={`pj-row ${i === active ? "is-on" : ""}`}
+                aria-pressed={i === active}
+                aria-label={`Show ${project.title}`}
+                onClick={() => setActive(i)}
+              >
+                <span className="pj-num">{project.number}</span>
+                <span className="pj-row-text">
+                  <span className="pj-row-title">{project.title}</span>
+                  <span className="pj-row-cat">{project.category}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+
+          {/* stage: every project sits in the same spot, so nothing jumps */}
+          <div className="pj-stage">
+            {projects.map((project, i) => (
+              <article
+                key={project.number}
+                className={`pj-panel ${i === active ? "is-on" : ""}`}
+              >
+                <Preview project={project} />
+
+                <div className="pj-info">
+                  <p className="pp-cat">{project.category}</p>
+
+                  <h3 className="pj-title">{project.title}</h3>
+
+                  <p className="pp-desc">{project.description}</p>
+
+                  <div className="pp-tags">
+                    {project.technologies.map((tech) => (
+                      <span key={tech} className="tag">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  {(project.live || project.code) && (
+                    <div className="pp-actions">
+                      {project.live && (
+                        <a
+                          href={project.live}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Live preview of ${project.title}`}
+                          className="btn btn-primary pp-btn"
+                        >
+                          Live Demo
+                          <ExternalLink className="size-4" />
+                        </a>
+                      )}
+
+                      {project.code && (
+                        <a
+                          href={project.code}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Code repository for ${project.title}`}
+                          className="btn btn-ghost pp-btn"
+                        >
+                          <Code2 className="size-4" />
+                          Source Code
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </Reveal>
 
         <Reveal className="pp-more">
           <a
@@ -604,7 +482,7 @@ function Projects() {
           >
             More on my GitHub
 
-            <span className="pp-more-arrow border border-white/15 transition-all duration-300 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-[#08090B]">
+            <span className="pp-more-arrow border border-white/15 transition-all duration-300 group-hover:rotate-45 group-hover:border-accent group-hover:bg-accent group-hover:text-[#160b1f]">
               <ArrowUpRight className="size-4" />
             </span>
           </a>

@@ -1,12 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  motion,
-  AnimatePresence,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 import { BriefcaseBusiness, X, Download, Award, Eye } from "lucide-react";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -18,35 +12,9 @@ const certificateUrl = "/internship-certificate.png";
    ANIMATION VARIANTS
 ========================================= */
 
-const cardContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.11, delayChildren: 0.25 } },
-};
-
-const rise = {
-  hidden: { opacity: 0, y: 34 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
-
-const iconPop = {
-  hidden: { opacity: 0, scale: 0, rotate: -120 },
-  show: {
-    opacity: 1,
-    scale: 1,
-    rotate: 0,
-    transition: { type: "spring", stiffness: 180, damping: 14 },
-  },
-};
-
-const maskUp = {
-  hidden: { y: "110%" },
-  show: { y: 0, transition: { duration: 1, ease: EASE } },
-};
-
-const slideIn = {
-  hidden: { opacity: 0, x: 70, rotate: 5 },
-  show: { opacity: 1, x: 0, rotate: 0, transition: { duration: 1.1, ease: EASE } },
-};
+/* =========================================
+   ANIMATION VARIANTS
+========================================= */
 
 const headingContainer = {
   hidden: {},
@@ -76,52 +44,6 @@ function Reveal({ children, delay = 0, className = "" }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
       transition={{ duration: 0.9, delay, ease: EASE }}
-      className={className}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-
-/* =========================================
-   3D TILT (follows the mouse)
-   Mouse only: on touch screens a tap used to leave the
-   thumbnail stuck at a tilted angle.
-========================================= */
-
-function Tilt({ children, className = "" }) {
-  const ref = useRef(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), {
-    stiffness: 160,
-    damping: 18,
-  });
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-12, 12]), {
-    stiffness: 160,
-    damping: 18,
-  });
-
-  const onMove = (e) => {
-    if (e.pointerType !== "mouse") return;
-    const r = ref.current.getBoundingClientRect();
-    mx.set((e.clientX - r.left) / r.width - 0.5);
-    my.set((e.clientY - r.top) / r.height - 0.5);
-  };
-
-  const onLeave = () => {
-    mx.set(0);
-    my.set(0);
-  };
-
-  return (
-    <motion.div
-      ref={ref}
-      onPointerMove={onMove}
-      onPointerLeave={onLeave}
-      style={{ rotateX, rotateY, transformPerspective: 1000 }}
       className={className}
     >
       {children}
@@ -178,7 +100,7 @@ function CertificateModal({ open, onClose }) {
             transition={{ type: "spring", stiffness: 140, damping: 20 }}
             style={{ transformPerspective: 1200 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex max-h-[calc(100dvh_-_env(safe-area-inset-top,0px)_-_env(safe-area-inset-bottom,0px)_-_1.5rem)] max-w-[min(96vw,68.75rem)] flex-col items-center gap-3 rounded-2xl border border-accent/20 bg-[#111318] p-3 shadow-[0_40px_120px_rgba(0,0,0,0.7),0_0_80px_rgba(163,230,53,0.08)] sm:max-h-[94svh] sm:p-4"
+            className="relative flex max-h-[calc(100dvh_-_env(safe-area-inset-top,0px)_-_env(safe-area-inset-bottom,0px)_-_1.5rem)] max-w-[min(96vw,68.75rem)] flex-col items-center gap-3 rounded-2xl border border-accent/20 bg-[#191125] p-3 shadow-[0_40px_120px_rgba(0,0,0,0.7),0_0_80px_rgba(176,124,255,0.18)] sm:max-h-[94svh] sm:p-4"
           >
             {/* close button is always at least 44px so it is easy to tap */}
             <motion.button
@@ -223,21 +145,192 @@ function CertificateModal({ open, onClose }) {
 
 
 /* =========================================
-   INTERNSHIP SECTION
+   INTERNSHIP SECTION — ticket layout
+   Phones: stub underneath. 768px and up: stub on the right.
 ========================================= */
 
 function Internship() {
   const [showCertificate, setShowCertificate] = useState(false);
   const [imageFailed, setImageFailed] = useState(false);
 
-  const onMove = (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
-  };
-
   return (
-    <section id="internship" className="section">
+    <section id="internship" className="section tk-root">
+      <style>{`
+        .tk-root { text-align: left; }
+
+        .tk-heading {
+          margin: 1rem 0 1.25rem;
+          font-size: clamp(1.75rem, 7.5vw, 4.25rem);
+          font-weight: 600;
+          line-height: 1.12;
+          letter-spacing: -0.05em;
+        }
+
+        .tk-ticket {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.09);
+          border-radius: 1.5rem;
+          background: #191125;
+        }
+
+        .tk-main { min-width: 0; padding: 1.25rem; }
+
+        .tk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+        .tk-kind {
+          font-family: "JetBrains Mono", monospace;
+          font-size: 0.7rem;
+          font-weight: 600;
+          letter-spacing: 0.18em;
+          color: #b07cff;
+        }
+
+        .tk-company {
+          margin-top: 0.875rem;
+          font-size: clamp(1.15rem, 2.6vw, 1.75rem);
+          font-weight: 600;
+          line-height: 1.3;
+          letter-spacing: -0.02em;
+          overflow-wrap: break-word;
+        }
+
+        .tk-desc {
+          max-width: 40rem;
+          margin-top: 0.625rem;
+          font-size: 0.82rem;
+          line-height: 1.75;
+        }
+
+        .tk-root .tk-btn { margin-top: 1rem; }
+
+        /* tear-off stub with the certificate */
+        .tk-stub {
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          gap: 0.75rem;
+          min-width: 0;
+          padding: 1.25rem;
+          border-top: 2px dashed rgba(255, 255, 255, 0.18);
+        }
+
+        .tk-stub::before,
+        .tk-stub::after {
+          content: "";
+          position: absolute;
+          top: -0.875rem;
+          width: 1.75rem;
+          height: 1.75rem;
+          border: 1px solid rgba(255, 255, 255, 0.09);
+          border-radius: 9999px;
+          background: #0d0814;
+        }
+
+        .tk-stub::before { left: -0.875rem; }
+        .tk-stub::after { right: -0.875rem; }
+
+        .tk-thumb {
+          position: relative;
+          display: block;
+          width: 100%;
+          max-width: 20rem;
+          margin: 0 auto;
+          aspect-ratio: 4 / 3;
+          overflow: hidden;
+          border: 1px solid rgba(255, 255, 255, 0.12);
+          border-radius: 0.75rem;
+          background: #0d0814;
+          cursor: pointer;
+          transition: border-color 0.4s ease;
+        }
+
+        .tk-thumb:hover { border-color: rgba(176, 124, 255, 0.7); }
+
+        .tk-thumb img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: top;
+          transition: transform 0.7s ease;
+        }
+
+        .tk-thumb:hover img { transform: scale(1.05); }
+
+        /* hidden blur + "View" that appears on hover or keyboard focus */
+        .tk-veil {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: rgba(13, 8, 20, 0.45);
+          -webkit-backdrop-filter: blur(6px);
+          backdrop-filter: blur(6px);
+          opacity: 0;
+          transition: opacity 0.35s ease;
+        }
+
+        .tk-view {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.6rem 1.25rem;
+          border-radius: 9999px;
+          background: linear-gradient(90deg, #ff8a65, #b07cff);
+          color: #160b1f;
+          font-size: 0.85rem;
+          font-weight: 700;
+          transform: translateY(0.75rem);
+          transition: transform 0.35s ease;
+        }
+
+        .tk-thumb:hover .tk-veil,
+        .tk-thumb:focus-visible .tk-veil,
+        .tk-thumb:active .tk-veil { opacity: 1; }
+
+        .tk-thumb:hover .tk-view,
+        .tk-thumb:focus-visible .tk-view,
+        .tk-thumb:active .tk-view { transform: none; }
+
+        .tk-hint {
+          text-align: center;
+          font-family: "JetBrains Mono", monospace;
+          font-size: 0.62rem;
+          letter-spacing: 0.2em;
+          color: #8a7f99;
+        }
+
+        @media (min-width: 640px) {
+          .tk-heading { margin-bottom: 2rem; }
+          .tk-main { padding: 2rem; }
+          .tk-desc { font-size: 0.95rem; }
+          .tk-company { margin-top: 1.25rem; }
+          .tk-root .tk-btn { margin-top: 1.5rem; }
+        }
+
+        @media (min-width: 768px) {
+          .tk-ticket { grid-template-columns: minmax(0, 1fr) 16rem; }
+          .tk-stub {
+            padding: 1.5rem;
+            border-top: 0;
+            border-left: 2px dashed rgba(255, 255, 255, 0.18);
+          }
+          .tk-stub::before,
+          .tk-stub::after { left: -0.95rem; right: auto; }
+          .tk-stub::before { top: -0.875rem; }
+          .tk-stub::after { top: auto; bottom: -0.875rem; }
+        }
+
+        @media (min-width: 1024px) {
+          .tk-ticket { grid-template-columns: minmax(0, 1fr) 22rem; }
+          .tk-main { padding: 2.5rem; }
+          .tk-stub { padding: 2rem; }
+        }
+      `}</style>
+
       <div className="container">
         <Reveal>
           <p className="section-label">04 / EXPERIENCE</p>
@@ -249,7 +342,7 @@ function Internship() {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-80px" }}
-          className="mb-8 mt-5 md:mb-14 md:mt-6"
+          className="tk-heading"
         >
           {headingWords.map((w, i) => (
             <span
@@ -266,145 +359,66 @@ function Internship() {
           ))}
         </motion.h2>
 
-        {/* TIMELINE */}
-        <div className="relative lg:pl-20">
-          {/* line draws itself downward */}
-          <motion.div
-            initial={{ scaleY: 0 }}
-            whileInView={{ scaleY: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1.6, ease: EASE }}
-            className="absolute bottom-0 left-[1.375rem] top-0 hidden w-px origin-top bg-gradient-to-b from-accent via-white/10 to-transparent lg:block"
-          />
-
-          {/* node pops in and pulses */}
-          <motion.div
-            initial={{ scale: 0 }}
-            whileInView={{ scale: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ delay: 0.4, type: "spring", stiffness: 200, damping: 12 }}
-            className="absolute left-[0.6875rem] top-12 hidden h-6 w-6 items-center justify-center rounded-full border-2 border-accent bg-[#08090B] shadow-[0_0_20px_rgba(163,230,53,0.5)] lg:flex"
-          >
-            <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
-            <span className="relative h-2 w-2 rounded-full bg-accent" />
-          </motion.div>
-
-          {/* card */}
-          <motion.div
-            initial={{ opacity: 0, y: 70, scale: 0.97 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 1.1, ease: EASE }}
-          >
-            <div
-              onMouseMove={onMove}
-              className="card-premium p-5 sm:p-8 lg:p-10"
-            >
-              {/* Phones: stacked and compact. Tablet and up (768px+): info + certificate side by side. */}
-              <motion.div
-                variants={cardContainer}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, margin: "-60px" }}
-                className="relative z-10 grid items-center gap-6 sm:gap-8 md:grid-cols-[1fr_15rem] lg:grid-cols-[1fr_20rem] lg:gap-14"
-              >
-                {/* INFO */}
-                <div className="min-w-0">
-                  <div className="mb-5 flex flex-wrap items-center gap-3 sm:mb-6 sm:gap-4">
-                    <motion.span
-                      variants={iconPop}
-                      className="flex size-12 items-center justify-center rounded-xl border border-accent/30 bg-accent/10 text-accent sm:size-14"
-                    >
-                      <BriefcaseBusiness className="size-[1.375rem] sm:size-[1.5625rem]" />
-                    </motion.span>
-
-                    <motion.div
-                      variants={rise}
-                      className="flex flex-wrap items-center gap-3"
-                    >
-                      <span className="font-mono text-[length:max(0.7rem,10.5px)] font-semibold tracking-[0.18em] text-accent">
-                        INTERNSHIP
-                      </span>
-                      <span className="tag">
-                        <Award className="size-[0.8125rem]" />
-                        Certified
-                      </span>
-                    </motion.div>
-                  </div>
-
-                  <h3 className="mb-4 text-[clamp(1.25rem,2.6vw,1.9rem)] font-semibold leading-[1.3] tracking-[-0.02em] sm:mb-5">
-                    <span className="block overflow-hidden pb-[0.1em]">
-                      <motion.span variants={maskUp} className="block break-words">
-                        CODEME HUB INTERNATIONAL PVT LTD
-                      </motion.span>
-                    </span>
-                  </h3>
-
-                  <motion.p
-                    variants={rise}
-                    className="mb-6 max-w-[40rem] text-[length:max(0.95rem,13px)] leading-[1.9] sm:mb-8"
-                  >
-                    Completed an internship at CODEME HUB INTERNATIONAL PVT LTD,
-                    gaining professional exposure and an opportunity to develop
-                    my knowledge in software development. The internship is
-                    supported by a certificate.
-                  </motion.p>
-
-                  <motion.div variants={rise}>
-                    <button
-                      type="button"
-                      onClick={() => setShowCertificate(true)}
-                      className="btn btn-primary"
-                    >
-                      <Eye className="size-[1.125rem]" />
-                      View Certificate
-                    </button>
-                  </motion.div>
-                </div>
-
-                {/* CERTIFICATE THUMBNAIL: slides in, floats, tilts */}
-                <motion.div variants={slideIn} className="min-w-0">
-                  <motion.div
-                    animate={{ y: [0, -9, 0] }}
-                    transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                    className="mx-auto w-full max-w-[20rem] md:max-w-none"
-                  >
-                    <Tilt>
-                      <button
-                        type="button"
-                        onClick={() => setShowCertificate(true)}
-                        aria-label="Open internship certificate"
-                        className="group/thumb relative block aspect-[4/3] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0D0F13] shadow-[0_30px_80px_-20px_rgba(0,0,0,0.7)] transition-colors duration-500 hover:border-accent/60"
-                      >
-                        {imageFailed ? (
-                          <span className="flex h-full w-full items-center justify-center text-accent/60">
-                            <Award className="size-14" />
-                          </span>
-                        ) : (
-                          <img
-                            src={certificateUrl}
-                            alt=""
-                            loading="lazy"
-                            decoding="async"
-                            onError={() => setImageFailed(true)}
-                            className="h-full w-full object-cover object-top transition-transform duration-700 group-hover/thumb:scale-105"
-                          />
-                        )}
-
-                        <span className="absolute inset-0 flex items-center justify-center bg-black/55 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover/thumb:opacity-100">
-                          <span className="flex items-center gap-2 rounded-full bg-accent px-5 py-2.5 font-heading text-[0.85rem] font-semibold text-[#08090B]">
-                            <Eye className="size-4" />
-                            View
-                          </span>
-                        </span>
-                      </button>
-                    </Tilt>
-                  </motion.div>
-                </motion.div>
-              </motion.div>
+        <Reveal className="tk-ticket">
+          <div className="tk-main">
+            <div className="tk-meta">
+              <span className="tk-kind">INTERNSHIP</span>
+              <span className="tag">
+                <Award className="size-[0.8125rem]" />
+                Certified
+              </span>
             </div>
-          </motion.div>
-        </div>
+
+            <h3 className="tk-company">CODEME HUB INTERNATIONAL PVT LTD</h3>
+
+            <p className="tk-desc">
+              Completed an internship at CODEME HUB INTERNATIONAL PVT LTD,
+              gaining professional exposure and an opportunity to develop my
+              knowledge in software development. The internship is supported by
+              a certificate.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setShowCertificate(true)}
+              className="btn btn-primary tk-btn"
+            >
+              <Eye className="size-[1.125rem]" />
+              View Certificate
+            </button>
+          </div>
+
+          <div className="tk-stub">
+            <button
+              type="button"
+              onClick={() => setShowCertificate(true)}
+              aria-label="Open internship certificate"
+              className="tk-thumb"
+            >
+              {imageFailed ? (
+                <span className="flex h-full w-full items-center justify-center text-accent/60">
+                  <Award className="size-14" />
+                </span>
+              ) : (
+                <img
+                  src={certificateUrl}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setImageFailed(true)}
+                />
+              )}
+              <span className="tk-veil" aria-hidden="true">
+                <span className="tk-view">
+                  <Eye className="size-4" />
+                  View
+                </span>
+              </span>
+            </button>
+
+            <p className="tk-hint">TAP TO VIEW</p>
+          </div>
+        </Reveal>
       </div>
 
       <CertificateModal
